@@ -10,13 +10,7 @@ int main(int argc, char* argv[])
 {
   QApplication QApp(argc, argv);
 
-  if (argc != 2)
-  {
-    std::cerr << "Invalid number of arguments" << std::endl;
-    return 1;
-  }
-
   Application app;
 
-  return app.Run(argv[1]);
+  return app.Run();
 }

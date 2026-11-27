@@ -19,6 +19,9 @@ public:
   virtual void ParseEvent(const std::string& event) override;
   virtual void EndGame(Team team) override;
 
+  //! Returns true if the visualizer window has been closed by the user.
+  virtual bool IsClosed() const override;
+
 private:
   //! Sets up the main window and its components.
   void SetupUI();
@@ -43,4 +46,7 @@ private:
 
   //! Maps each unit to its corresponding graphical representation (sprite) in the scene.
   std::unordered_map<Unit*, QGraphicsEllipseItem*> _unitSprites;
+
+  //! Flag to indicate if the visualizer window has been closed by the user.
+  bool _closed = false;
 };

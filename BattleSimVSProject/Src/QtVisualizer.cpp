@@ -12,11 +12,40 @@
 #include <QWidget>
 #include <QMessageBox>
 #include <QEventLoop>
+#include <QCloseEvent>
 #include <QTimer>
 #include <QString>
+#include <functional>
 #include <sstream>
 
 #define DELAY_MS 500
+
+namespace
+{
+  //! A custom QMainWindow that allows us to execute a callback when the window is closed.
+  class SimulationWindow : public QMainWindow
+  {
+  public:
+    //! Constructor that takes a callback function to be called when the window is closed.
+    explicit SimulationWindow(std::function<void()> onClose)
+      : _onClose(std::move(onClose))
+    {
+    }
+
+  protected:
+
+    //! Override the closeEvent to call the provided callback when the window is closed.
+    void closeEvent(QCloseEvent* event) override
+    {
+      _onClose();
+      event->accept();
+    }
+
+  private:
+    //! Callback function to be called when the window is closed.
+    std::function<void()> _onClose;
+  };
+}
 
 QtVisualizer::QtVisualizer(
   const std::shared_ptr<Map>& map,
@@ -39,7 +68,7 @@ QtVisualizer::~QtVisualizer()
 
 void QtVisualizer::SetupUI()
 {
-  _mainWindow = new QMainWindow();
+  _mainWindow = new SimulationWindow([this]() { _closed = true; });
   _mainWindow->setWindowTitle("BattleSim");
   _mainWindow->resize(1200, 800);
 
@@ -159,9 +188,19 @@ void QtVisualizer::ParseEvent(const std::string& event)
 
 void QtVisualizer::EndGame(Team team)
 {
+  if (_closed)
+  {
+    return;
+  }
+
   // Show a message box indicating which team has won the game.
   QString winner = (team == Team::Red) ? "Red" : "Blue";
   QMessageBox::information(_mainWindow, "Game Over", winner + " team wins!");
+}
+
+bool QtVisualizer::IsClosed() const
+{
+  return _closed;
 }
 
 void QtVisualizer::UpdateStats()

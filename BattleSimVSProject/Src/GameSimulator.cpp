@@ -84,6 +84,12 @@ int GameSimulator::SimulateTurn()
 
       // Show map state after unit's turn.
       _visualizer->DisplayLoop();
+
+      // Check if the visualizer window has been closed by the user.
+      if (_visualizer->IsClosed())
+      {
+        return -1;
+      }
     }
 
     if (unitIter->get()->GetTeam() == Team::Blue && !(*unitIter)->IsAlive())

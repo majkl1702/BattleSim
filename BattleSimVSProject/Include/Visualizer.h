@@ -13,6 +13,7 @@ public:
   virtual void DisplayLoop() = 0;
   virtual void ParseEvent(const std::string& event) = 0;
   virtual void EndGame(Team team) = 0;
+  virtual bool IsClosed() const { return false; }
 
 protected:
   std::shared_ptr<Map> _map;
