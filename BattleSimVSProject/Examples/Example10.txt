@@ -1,0 +1,43 @@
+6x6
+TeamBlue {
+    unit Duelist at (2,2) {
+        health: 60;
+        attack: 30;
+        {
+            Turn(E);
+            if (IsEnemyNearby()) then (
+            {
+                AttackInFront();
+                AttackAroundSelf();
+            }) else (
+            {
+                MoveForward();
+                if (IsFrontBlocked()) then (
+                {
+                    TurnRight();
+                    RangeAttack(2);
+                }) else (
+                {
+                    skip;
+                });
+            });
+        }
+    };
+}
+TeamRed {
+    unit Guardian at (4,2) {
+        health: 130;
+        attack: 11;
+        {
+            Turn(W);
+            if (IsEnemyNearby() && !IsFrontClear()) then (
+            {
+                AttackInFront();
+            }) else (
+            {
+                Turn(GetNearbyEnemyOrientation());
+                MoveForward();
+            });
+        }
+    };
+}

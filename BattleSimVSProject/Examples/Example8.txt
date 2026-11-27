@@ -1,0 +1,41 @@
+8x8
+TeamBlue {
+    unit Navigator at (1,6) {
+        health: 80;
+        attack: 13;
+        {
+            if (GetMyOrientation() == N) then (
+            {
+                Turn(E);
+            }) else (
+            {
+                Turn(N);
+            });
+            if (IsFrontClear() && !FacingNorth()) then (
+            {
+                MoveForward();
+                MoveForward();
+            }) else (
+            {
+                TurnRight();
+                skip;
+            });
+        }
+    };
+}
+TeamRed {
+    unit Watcher at (6,2) {
+        health: 95;
+        attack: 17;
+        {
+            if (GetNearbyEnemyOrientation() != GetMyOrientation()) then (
+            {
+                Turn(GetNearbyEnemyOrientation());
+                AttackInFront();
+            }) else (
+            {
+                AttackAroundSelf();
+            });
+        }
+    };
+}

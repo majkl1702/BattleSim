@@ -1,0 +1,53 @@
+14x6
+TeamBlue {
+    unit Cannon at (2,4) {
+        health: 90;
+        attack: 25;
+        {
+            Turn(E);
+            if (FacingEast() && IsFrontClear()) then (
+            {
+                RangeAttack(3 + 2 * 2);
+            }) else (
+            {
+                Turn(E);
+                skip;
+            });
+        }
+    };
+}
+TeamRed {
+    unit Target at (9,4) {
+        health: 100;
+        attack: 8;
+        {
+            Turn(W);
+            if (IsEnemyNearby()) then (
+            {
+                AttackInFront();
+            }) else (
+            {
+                TurnLeft();
+                skip;
+            });
+        }
+    };
+    unit Support at (12,1) {
+        health: 65;
+        attack: 14;
+        {
+            Turn(S);
+            while (IsFrontClear() && !IsEnemyNearby()) do (
+            {
+                MoveForward();
+            });
+            if (IsEnemyNearby()) then (
+            {
+                RangeAttack(4);
+            }) else (
+            {
+                skip;
+            });
+        }
+    };
+}

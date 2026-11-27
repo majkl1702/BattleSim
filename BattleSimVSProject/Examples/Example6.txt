@@ -1,0 +1,54 @@
+9x9
+TeamBlue {
+    unit Scout at (1,7) {
+        health: 70;
+        attack: 12;
+        {
+            Turn(E);
+            while (IsFrontClear() && !IsEnemyNearby()) do (
+            {
+                MoveForward();
+            });
+            if (IsEnemyNearby() || IsFrontBlocked()) then (
+            {
+                TurnLeft();
+                skip;
+            }) else (
+            {
+                RangeAttack(2 * 2 + 1);
+            });
+        }
+    };
+    unit Archer at (2,1) {
+        health: 55;
+        attack: 22;
+        {
+            Turn(S);
+            if (IsEnemyNearby()) then (
+            {
+                AttackInFront();
+            }) else (
+            {
+                RangeAttack(1 + 2);
+            });
+        }
+    };
+}
+TeamRed {
+    unit Sentinel at (7,7) {
+        health: 110;
+        attack: 16;
+        {
+            Turn(W);
+            if (IsFrontClear()) then (
+            {
+                MoveForward();
+                MoveForward();
+            }) else (
+            {
+                TurnRight();
+                skip;
+            });
+        }
+    };
+}

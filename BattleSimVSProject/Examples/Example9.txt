@@ -1,0 +1,39 @@
+10x10
+TeamBlue {
+    unit Patrol at (2,8) {
+        health: 100;
+        attack: 14;
+        {
+            Turn(E);
+            while (IsFrontClear()) do (
+            {
+                MoveForward();
+                if (IsEnemyNearby()) then (
+                {
+                    AttackInFront();
+                }) else (
+                {
+                    skip;
+                });
+            });
+            TurnLeft();
+            skip;
+        }
+    };
+}
+TeamRed {
+    unit Blocker at (7,8) {
+        health: 75;
+        attack: 20;
+        {
+            if (IsFrontBlocked()) then (
+            {
+                Turn(S);
+                AttackAroundSelf();
+            }) else (
+            {
+                MoveForward();
+            });
+        }
+    };
+}
