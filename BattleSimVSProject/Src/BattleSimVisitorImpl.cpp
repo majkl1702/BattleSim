@@ -123,20 +123,25 @@ void BattleSimVisitorImpl::SimulateUnitTurn(std::shared_ptr<Unit> unit)
 {
   auto& taskCoroutine = unit->GetLogicTask();
 
+  const auto tokensCount = unit->GetTokens();
+
+  // Flag to track if a new coroutine was created in this iteration.
+  bool newCoroutine = false;
+
   while (unit->GetTokens() > 0)
   {
-    // TODO co ak jednotka neminula ziaden token pocas tahu
     if (taskCoroutine && taskCoroutine->IsDone())
     {
       // Coroutine has finished executing, reset it.
       taskCoroutine.reset();
     }
 
-    // Unit has tokents available.
+    // Unit has tokens available.
     // If the coroutine is not initialized, create it.
     if (!taskCoroutine.has_value())
     {
       // Create new coroutine frame and start executing it.
+      newCoroutine = true;
       unit->SetLogicTask(CreateUnitLogicCoroutine(unit));
     }
 
@@ -146,6 +151,16 @@ void BattleSimVisitorImpl::SimulateUnitTurn(std::shared_ptr<Unit> unit)
       // If it is done, it won't do anything and we will create
       // a new one in the next iteration.
       taskCoroutine->Resume();
+    }
+
+    // Now the whole loop was executed, we can check if the unit spent any tokens.
+    if (newCoroutine && unit->GetTokens() == tokensCount)
+    {
+      // Unit did not spend any tokens during its whole logical sequence,
+      // break the loop to avoid infinite loop.
+      // It should have used skip command if it wanted to end its turn without spending tokens.
+      _visualizer->ParseEvent(std::format("Unit {} did not use any tokens!", unit->GetName()));
+      break;
     }
   }
 }

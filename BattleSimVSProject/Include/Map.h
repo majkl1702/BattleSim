@@ -38,9 +38,6 @@ public:
   //! Returns true if the map is valid.
   [[nodiscard]] bool IsValid() const;
 
-  //! Prints the current state of the map to the console.
-  void PrintMap() const; // TODO Move to view component
-
   //! Places a unit on the map at the specified coordinates.
   bool PlaceUnit(uint32_t x, uint32_t y, std::shared_ptr<Unit> unit);
 
@@ -61,7 +58,7 @@ private:
   uint32_t _width = 0;
   uint32_t _height = 0;
 
-  //! 2D map representation. 
+  //! 2D map representation.
   std::vector<std::vector<MapPoint>> _map;
 
   //! Track unit positions for quick access.
