@@ -82,6 +82,9 @@ public:
   //! Get unit health.
   [[nodiscard]] int GetHealth() const { return _health; }
 
+  //! Get unit maximum health.
+  [[nodiscard]] int GetMaxHealth() const { return _maxHealth; }
+
   //! Get unit attack power.
   [[nodiscard]] int GetAttack() const { return _attack; }
 
@@ -133,6 +136,7 @@ private:
   //! Unit properties.
   std::string _name;
   int _health = 0;
+  int _maxHealth = 0;
   int _attack = 0;
   BattleSimParser::UnitLogicSequenceContext* _unitLogic;
 

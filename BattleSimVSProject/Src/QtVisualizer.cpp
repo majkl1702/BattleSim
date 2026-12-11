@@ -15,6 +15,7 @@
 #include <QCloseEvent>
 #include <QTimer>
 #include <QString>
+#include <algorithm>
 #include <functional>
 #include <sstream>
 
@@ -135,6 +136,19 @@ void QtVisualizer::DrawMapGrid()
       QBrush(teamColor)
     );
 
+    // The background and fill are children of the sprite, so they move with the unit.
+    constexpr qreal healthBarWidth = 30.0;
+    constexpr qreal healthBarHeight = 4.0;
+    QGraphicsRectItem* healthBarBackground = new QGraphicsRectItem(
+      0, -healthBarHeight - 2, healthBarWidth, healthBarHeight, sprite);
+    healthBarBackground->setPen(QPen(Qt::black));
+    healthBarBackground->setBrush(QBrush(Qt::darkGray));
+
+    QGraphicsRectItem* healthBar = new QGraphicsRectItem(
+      0, -healthBarHeight - 2, healthBarWidth, healthBarHeight, sprite);
+    healthBar->setPen(Qt::NoPen);
+    healthBar->setBrush(QBrush(Qt::green));
+
     QString initial = QString(unit->GetName()[0]).toUpper();
     QGraphicsSimpleTextItem* text = new QGraphicsSimpleTextItem(initial, sprite);
 
@@ -151,6 +165,7 @@ void QtVisualizer::DrawMapGrid()
 
     // Store the pointer to the sprite using the raw pointer to the unit
     _unitSprites[unit.get()] = sprite;
+    _unitHealthBars[unit.get()] = healthBar;
   }
 }
 
@@ -161,6 +176,26 @@ void QtVisualizer::DisplayLoop()
   {
     if (auto it = _unitSprites.find(unit.get()); it != _unitSprites.end())
     {
+      if (auto healthBarIt = _unitHealthBars.find(unit.get()); healthBarIt != _unitHealthBars.end())
+      {
+        const qreal healthRatio = std::clamp(
+          static_cast<qreal>(unit->GetHealth()) /  unit->GetMaxHealth(),
+          0.0,
+          1.0);
+        const qreal healthBarWidth = 30.0;
+        const qreal healthBarHeight = 4.0;
+
+        healthBarIt->second->setRect(
+          0,
+          -healthBarHeight - 2,
+          healthBarWidth * healthRatio,
+          healthBarHeight);
+        healthBarIt->second->setBrush(QBrush(QColor(
+          static_cast<int>(255 * (1.0 - healthRatio)),
+          static_cast<int>(255 * healthRatio),
+          0)));
+      }
+
       if (unit->IsAlive())
       {
         // If the unit is alive, update its position on the scene

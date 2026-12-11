@@ -8,6 +8,7 @@ class QGraphicsScene;
 class QGraphicsView;
 class QTextEdit;
 class QGraphicsEllipseItem;
+class QGraphicsRectItem;
 
 class QtVisualizer : public Visualizer
 {
@@ -46,6 +47,9 @@ private:
 
   //! Maps each unit to its corresponding graphical representation (sprite) in the scene.
   std::unordered_map<Unit*, QGraphicsEllipseItem*> _unitSprites;
+
+  //! Maps each unit to the colored portion of its health bar.
+  std::unordered_map<Unit*, QGraphicsRectItem*> _unitHealthBars;
 
   //! Flag to indicate if the visualizer window has been closed by the user.
   bool _closed = false;

@@ -5,6 +5,7 @@
 Unit::Unit(const std::string& name, int health, int attack, Team team, BattleSimParser::UnitLogicSequenceContext* unitLogic, Map& map)
   : _name(name)
   , _health(health)
+  , _maxHealth(health)
   , _attack(attack)
   , _unitLogic(unitLogic)
   , _team(team)
