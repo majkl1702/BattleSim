@@ -6,6 +6,7 @@
 #include <QGraphicsView>
 #include <QGraphicsRectItem>
 #include <QGraphicsEllipseItem>
+#include <QGraphicsPolygonItem>
 #include <QGraphicsSimpleTextItem>
 #include <QTextEdit>
 #include <QVBoxLayout>
@@ -24,6 +25,23 @@
 
 namespace
 {
+
+int GetOrientationAngle (Orientation orientation)
+  {
+    switch (orientation)
+    {
+      case Orientation::N: return 0.0;
+      case Orientation::NE: return 45.0;
+      case Orientation::E: return 90.0;
+      case Orientation::SE: return 135.0;
+      case Orientation::S: return 180.0;
+      case Orientation::SW: return 225.0;
+      case Orientation::W: return 270.0;
+      case Orientation::NW: return 315.0;
+    }
+    return 0.0;
+  };
+
   //! A custom QMainWindow that allows us to execute a callback when the window is closed.
   class SimulationWindow : public QMainWindow
   {
@@ -137,7 +155,7 @@ void QtVisualizer::DrawGrid()
   for (int x = 0; x < width; ++x)
   {
     QGraphicsSimpleTextItem* label = _scene->addSimpleText(QString::number(x), legendFont);
-    label->setBrush(Qt::black);
+    label->setBrush(Qt::white);
     label->setPos(
       x * _tileSize + (_tileSize - label->boundingRect().width()) / 2.0,
       -legendMargin + (legendMargin - label->boundingRect().height()) / 2.0);
@@ -146,7 +164,7 @@ void QtVisualizer::DrawGrid()
   for (int y = 0; y < height; ++y)
   {
     QGraphicsSimpleTextItem* label = _scene->addSimpleText(QString::number(y), legendFont);
-    label->setBrush(Qt::black);
+    label->setBrush(Qt::white);
     label->setPos(
       -legendMargin + (legendMargin - label->boundingRect().width()) / 2.0,
       y * _tileSize + (_tileSize - label->boundingRect().height()) / 2.0);
@@ -198,12 +216,26 @@ void QtVisualizer::AddUnits()
     qreal textY = (_tileSize - 10 - textBounds.height()) / 2.0;
     text->setPos(textX, textY);
 
+    // Draw an arrow at the top of the unit and rotate it to show its orientation.
+    QPolygonF arrowPolygon;
+    const qreal unitCenter = (_tileSize - 10) / 2.0;
+    arrowPolygon << QPointF(unitCenter, 1)
+                 << QPointF(unitCenter - 6, 9)
+                 << QPointF(unitCenter + 6, 9);
+    QGraphicsPolygonItem* orientationArrow = new QGraphicsPolygonItem(arrowPolygon, sprite);
+    orientationArrow->setPen(QPen(Qt::black, 1));
+    orientationArrow->setBrush(QBrush(Qt::white));
+    orientationArrow->setTransformOriginPoint(unitCenter, unitCenter);
+
+    orientationArrow->setRotation(GetOrientationAngle(unit->GetOrientation()));
+
     // Move it to the correct position (centered by adding 5px)
     sprite->setPos(unit->GetX() * _tileSize + 5, unit->GetY() * _tileSize + 5);
 
     // Store the pointer to the sprite using the raw pointer to the unit
     _unitSprites[unit.get()] = sprite;
     _unitHealthBars[unit.get()] = healthBar;
+    _unitOrientationArrows[unit.get()] = orientationArrow;
   }
 }
 
@@ -232,6 +264,12 @@ void QtVisualizer::DisplayLoop()
           static_cast<int>(255 * (1.0 - healthRatio)),
           static_cast<int>(255 * healthRatio),
           0)));
+      }
+
+      if (auto orientationArrowIt = _unitOrientationArrows.find(unit.get());
+          orientationArrowIt != _unitOrientationArrows.end())
+      {
+        orientationArrowIt->second->setRotation(GetOrientationAngle(unit->GetOrientation()));
       }
 
       if (unit->IsAlive())

@@ -9,6 +9,7 @@ class QGraphicsView;
 class QTextEdit;
 class QGraphicsEllipseItem;
 class QGraphicsRectItem;
+class QGraphicsPolygonItem;
 
 class QtVisualizer : public Visualizer
 {
@@ -60,6 +61,9 @@ private:
 
   //! Maps each unit to the colored portion of its health bar.
   std::unordered_map<Unit*, QGraphicsRectItem*> _unitHealthBars;
+
+  //! Maps each unit to its orientation arrow.
+  std::unordered_map<Unit*, QGraphicsPolygonItem*> _unitOrientationArrows;
 
   //! Flag to indicate if the visualizer window has been closed by the user.
   bool _closed = false;

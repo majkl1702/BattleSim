@@ -153,10 +153,20 @@
     <Text Include="Examples\Example5.txt">
       <Filter>Resource Files\Examples</Filter>
     </Text>
-    <Text Include="Examples\Example10.txt" />
-    <Text Include="Examples\Example9.txt" />
-    <Text Include="Examples\Example7.txt" />
-    <Text Include="Examples\Example6.txt" />
-    <Text Include="Examples\Example8.txt" />
+    <Text Include="Examples\Example6.txt">
+      <Filter>Resource Files\Examples</Filter>
+    </Text>
+    <Text Include="Examples\Example7.txt">
+      <Filter>Resource Files\Examples</Filter>
+    </Text>
+    <Text Include="Examples\Example8.txt">
+      <Filter>Resource Files\Examples</Filter>
+    </Text>
+    <Text Include="Examples\Example9.txt">
+      <Filter>Resource Files\Examples</Filter>
+    </Text>
+    <Text Include="Examples\Example10.txt">
+      <Filter>Resource Files\Examples</Filter>
+    </Text>
   </ItemGroup>
 </Project>
