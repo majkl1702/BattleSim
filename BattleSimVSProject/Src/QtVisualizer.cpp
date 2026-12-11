@@ -188,6 +188,8 @@ void QtVisualizer::ParseEvent(const std::string& event)
 
 void QtVisualizer::EndGame(Team team)
 {
+  assert(team == Team::Red || team == Team::Blue);
+
   if (_closed)
   {
     return;

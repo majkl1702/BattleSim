@@ -35,6 +35,10 @@ private:
   //! Simulates a single turn for all units.
   int SimulateTurn();
 
+  //! Checks if the game is done (one team is defeated).
+  //! Returns the winning team or Team::None if the game is still ongoing.
+  Team IsGameDone() const;
+
   //! Visitor instance to process the parse tree.
   BattleSimVisitorImpl _visitor = {};
 
@@ -47,6 +51,6 @@ private:
   //! Units in the game.
   std::vector<std::shared_ptr<Unit>> _blueUnits;
   std::vector<std::shared_ptr<Unit>> _redUnits;
-  std::list<std::shared_ptr<Unit>> _allUnits;
+  std::list<std::shared_ptr<Unit>> _allUnitsOrdered;
 };
 

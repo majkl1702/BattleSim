@@ -181,25 +181,7 @@ void BattleSimVisitorImpl::AttackAroundUnit(std::shared_ptr<Unit> unit) const
   {
     int targetX = static_cast<int>(unitX) + dx;
     int targetY = static_cast<int>(unitY) + dy;
-    if (!_map->IsWithinBounds(targetX, targetY))
-    {
-      continue;
-    }
-
-    auto mapPoint = _map->GetMapPoint(targetX, targetY);
-    if (mapPoint && mapPoint->unit != nullptr)
-    {
-      const auto targetUnit = mapPoint->unit;
-      bool stillAlive = targetUnit->SetDamage(attack);
-      if (!stillAlive)
-      {
-        _visualizer->ParseEvent(std::format("Unit {} has been destroyed!", targetUnit->GetName()));
-      }
-      else
-      {
-        _visualizer->ParseEvent(std::format("Unit {} took {} damage, remaining health: {}", targetUnit->GetName(), attack, targetUnit->GetHealth()));
-      }
-    }
+    AttackAt(targetX, targetY, attack);
   }
 }
 
@@ -258,7 +240,6 @@ void BattleSimVisitorImpl::RangeAttackFromUnit(std::shared_ptr<Unit> unit, Battl
 
     if (mapPoint && mapPoint->unit != nullptr)
     {
-
       // There was a unit at this position, stop the ranged attack.
       break;
     }

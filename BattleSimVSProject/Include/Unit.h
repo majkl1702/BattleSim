@@ -59,7 +59,8 @@ struct ExecutionFrame
 enum Team : uint8_t
 {
   Red,
-  Blue
+  Blue,
+  None
 };
 
 class Unit

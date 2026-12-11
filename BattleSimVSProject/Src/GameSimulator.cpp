@@ -31,23 +31,27 @@ int GameSimulator::PrepareGame(BattleSimParser::BattleSimContext* context)
 
   if (_blueUnits.empty() || _redUnits.empty())
   {
+    throw std::runtime_error("Both teams must have at least one unit defined.");
     return -1;
   }
 
   // Prepare all units list for simulation queue by alternating units from both teams.
-  for (auto i = 0 ; i < _blueUnits.size(); ++i)
+  for (auto i = 0 ; i < _blueUnits.size() || i < _redUnits.size(); ++i)
   {
-    _allUnits.push_back(_blueUnits[i]);
+    if (i < _blueUnits.size())
+    {
+      _allUnitsOrdered.push_back(_blueUnits[i]);
+    }
 
     if (i < _redUnits.size())
     {
-      _allUnits.push_back(_redUnits[i]);
+      _allUnitsOrdered.push_back(_redUnits[i]);
     }
   }
 
   // Prepare visualizer.
-  //_visualizer = std::make_shared<CmdVisualizer>(_map, _allUnits);
-  _visualizer = std::make_shared<QtVisualizer>(_map, _allUnits);
+  //_visualizer = std::make_shared<CmdVisualizer>(_map, _allUnitsOrdered);
+  _visualizer = std::make_shared<QtVisualizer>(_map, _allUnitsOrdered);
   _visitor.SetVisualizer(_visualizer);
 
   return 0;
@@ -55,56 +59,69 @@ int GameSimulator::PrepareGame(BattleSimParser::BattleSimContext* context)
 
 int GameSimulator::SimulateGame()
 {
+  auto winningTeam = Team::None;
+
   // Run game simulation until one team is defeated.
-  while (!_blueUnits.empty() && !_redUnits.empty())
+  while (winningTeam == Team::None)
   {
     if (SimulateTurn() < 0)
     {
       // Turn failed.
       return -1;
     }
+
+    winningTeam = IsGameDone();
   }
 
   // Show end game state.
-  _blueUnits.empty() ? _visualizer->EndGame(Team::Red) : _visualizer->EndGame(Team::Blue);
+  _visualizer->EndGame(winningTeam);
   return 0;
 }
 
 int GameSimulator::SimulateTurn()
 {
   // Simulate a turn for all units.
-  for (auto unitIter = _allUnits.begin(); unitIter != _allUnits.end(); ++unitIter)
+  for (auto unitIter = _allUnitsOrdered.begin(); unitIter != _allUnitsOrdered.end(); ++unitIter)
   {
-    if ((*unitIter)->IsAlive())
+    if (!(*unitIter)->IsAlive())
     {
-      (*unitIter)->ResetTokens(3);
-
-      // Simulate unit turn.
-      _visitor.SimulateUnitTurn(*unitIter);
-
-      // Show map state after unit's turn.
-      _visualizer->DisplayLoop();
-
-      // Check if the visualizer window has been closed by the user.
-      if (_visualizer->IsClosed())
-      {
-        return -1;
-      }
-    }
-
-    if (unitIter->get()->GetTeam() == Team::Blue && !(*unitIter)->IsAlive())
-    {
-      // Remove dead blue unit.
-      _blueUnits.erase(std::remove(_blueUnits.begin(), _blueUnits.end(), *unitIter), _blueUnits.end());
       continue;
     }
-    else if (unitIter->get()->GetTeam() == Team::Red && !(*unitIter)->IsAlive())
+
+    (*unitIter)->ResetTokens(3);
+
+    // Simulate unit turn.
+    _visitor.SimulateUnitTurn(*unitIter);
+
+    // Show map state after unit's turn.
+    _visualizer->DisplayLoop();
+
+    // Check if the visualizer window has been closed by the user.
+    if (_visualizer->IsClosed())
     {
-      // Remove dead red unit.
-      _redUnits.erase(std::remove(_redUnits.begin(), _redUnits.end(), *unitIter), _redUnits.end());
-      continue;
+      return -1;
+    }
+
+    if (IsGameDone() != Team::None)
+    {
+      // Game is done, exit the turn simulation early.
+      return 0;
     }
   }
 
   return 0;
+}
+
+Team GameSimulator::IsGameDone() const
+{
+  // Check if either team has no alive units left.
+  bool blueTeamAlive = std::any_of(_blueUnits.begin(), _blueUnits.end(), [](const std::shared_ptr<Unit>& unit) { return unit->IsAlive(); });
+  bool redTeamAlive = std::any_of(_redUnits.begin(), _redUnits.end(), [](const std::shared_ptr<Unit>& unit) { return unit->IsAlive(); });
+
+  if (blueTeamAlive && redTeamAlive)
+  {
+    return Team::None;
+  }
+
+  return blueTeamAlive ? Team::Blue : Team::Red;
 }
