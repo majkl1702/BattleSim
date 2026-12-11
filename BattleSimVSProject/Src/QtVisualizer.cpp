@@ -18,7 +18,6 @@
 #include <QString>
 #include <algorithm>
 #include <functional>
-#include <sstream>
 
 #define DELAY_MS 500
 
@@ -56,7 +55,7 @@ QtVisualizer::QtVisualizer(
   , _tileSize(40)
 {
   SetupUI();
-  DrawMapGrid();
+  DrawMap();
   UpdateStats();
 
   _mainWindow->show();
@@ -92,7 +91,7 @@ void QtVisualizer::SetupUI()
   // Statistics view (top)
   _statsView = new QTextEdit();
   _statsView->setReadOnly(true);
-  _statsView->setStyleSheet("font-family: monospace;");
+  _statsView->setStyleSheet("QTextEdit { color: #202020; font-family: monospace; font-size: 10pt; }");
   rightLayout->addWidget(_statsView, 1);
 
   // Event log view (bottom)
@@ -104,7 +103,13 @@ void QtVisualizer::SetupUI()
   mainLayout->addLayout(rightLayout, 1);
 }
 
-void QtVisualizer::DrawMapGrid()
+void QtVisualizer::DrawMap()
+{
+  DrawGrid();
+  AddUnits();
+}
+
+void QtVisualizer::DrawGrid()
 {
   const auto width = _map->GetWidth();
   const auto height = _map->GetHeight();
@@ -131,7 +136,7 @@ void QtVisualizer::DrawMapGrid()
   for (int x = 0; x < width; ++x)
   {
     QGraphicsSimpleTextItem* label = _scene->addSimpleText(QString::number(x), legendFont);
-    label->setBrush(Qt::white);
+    label->setBrush(Qt::black);
     label->setPos(
       x * _tileSize + (_tileSize - label->boundingRect().width()) / 2.0,
       -legendMargin + (legendMargin - label->boundingRect().height()) / 2.0);
@@ -140,7 +145,7 @@ void QtVisualizer::DrawMapGrid()
   for (int y = 0; y < height; ++y)
   {
     QGraphicsSimpleTextItem* label = _scene->addSimpleText(QString::number(y), legendFont);
-    label->setBrush(Qt::white);
+    label->setBrush(Qt::black);
     label->setPos(
       -legendMargin + (legendMargin - label->boundingRect().width()) / 2.0,
       y * _tileSize + (_tileSize - label->boundingRect().height()) / 2.0);
@@ -152,6 +157,10 @@ void QtVisualizer::DrawMapGrid()
     width * _tileSize + legendMargin,
     height * _tileSize + legendMargin);
 
+}
+
+void QtVisualizer::AddUnits()
+{
   // Draw the units on the map. Each unit is represented as a colored circle (ellipse) based on its team.
   for (const auto& unit : _allUnits)
   {
@@ -270,27 +279,66 @@ bool QtVisualizer::IsClosed() const
 
 void QtVisualizer::UpdateStats()
 {
-  std::stringstream blueStats, redStats;
-
-  for (const auto& unit : _allUnits)
+  const auto buildTeamStats = [this](Team team, const QString& teamName, const QString& teamColor)
   {
-    std::stringstream* targetStream = nullptr;
-    if (unit->GetTeam() == Team::Blue) targetStream = &blueStats;
-    else if (unit->GetTeam() == Team::Red) targetStream = &redStats;
+    QString teamStats = QString(
+      "<h3 style='color:%1; margin-bottom:4px;'>%2 Team</h3>"
+      "<table width='100%' cellspacing='0' cellpadding='4' "
+      "style='color:#202020; border:1px solid #b0b0b0; border-collapse:collapse;'>"
+      "<tr style='background-color:#e8e8e8;'>"
+      "<th align='left'>Unit</th>"
+      "<th align='center'>HP</th>"
+      "<th align='center'>ATK</th>"
+      "<th align='center'>Position</th>"
+      "<th align='center'>Status</th>"
+      "</tr>").arg(teamColor, teamName);
 
-    if (targetStream)
+    bool hasUnits = false;
+    for (const auto& unit : _allUnits)
     {
-      // Add a marker for dead units
-      std::string status = unit->IsAlive() ? "" : "(DEAD) ";
-      *targetStream << "<li> " << status << unit->GetName()
-        << " [HP: " << unit->GetHealth() << "]"
-        << " [ATK: " << unit->GetAttack() << "]"
-        << " [Pos: (" << unit->GetX() << ", " << unit->GetY() << ")]</li>";
-    }
-  }
+      if (unit->GetTeam() != team)
+      {
+        continue;
+      }
 
-  QString statsStr = "<h3 style='color:blue;'>Blue Team</h3>" + QString::fromStdString(blueStats.str()) +
-    "<br><h3 style='color:red;'>Red Team</h3>" + QString::fromStdString(redStats.str());
+      hasUnits = true;
+      const bool alive = unit->IsAlive();
+      const QString rowColor = alive ? "white" : "#ffe0e0";
+      const QString status = alive
+        ? "<span style='color:green;'>Alive</span>"
+        : "<span style='color:#c00000; font-weight:bold;'>DEAD</span>";
+
+      teamStats += QString(
+        "<tr style='background-color:%1;'>"
+        "<td style='border-top:1px solid #d0d0d0;'>%2</td>"
+        "<td align='center' style='border-top:1px solid #d0d0d0;'>%3 / %4</td>"
+        "<td align='center' style='border-top:1px solid #d0d0d0;'>%5</td>"
+        "<td align='center' style='border-top:1px solid #d0d0d0;'>(%6, %7)</td>"
+        "<td align='center' style='border-top:1px solid #d0d0d0;'>%8</td>"
+        "</tr>")
+        .arg(rowColor)
+        .arg(QString::fromStdString(unit->GetName()).toHtmlEscaped())
+        .arg(unit->GetHealth())
+        .arg(unit->GetMaxHealth())
+        .arg(unit->GetAttack())
+        .arg(unit->GetX())
+        .arg(unit->GetY())
+        .arg(status);
+    }
+
+    if (!hasUnits)
+    {
+      teamStats += "<tr><td colspan='5' align='center'>No units</td></tr>";
+    }
+
+    return teamStats + "</table>";
+  };
+
+  const QString statsStr =
+    "<style>body { color:#202020; } th { color:#404040; } td, th { padding:4px; }</style>" +
+    buildTeamStats(Team::Blue, "Blue", "#0000cc") +
+    "<br>" +
+    buildTeamStats(Team::Red, "Red", "#cc0000");
 
   _statsView->setHtml(statsStr);
 }

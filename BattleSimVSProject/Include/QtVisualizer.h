@@ -27,8 +27,14 @@ private:
   //! Sets up the main window and its components.
   void SetupUI();
 
+  //! Draws the map grid and adds its units.
+  void DrawMap();
+
   //! Draws the grid for the map based on its dimensions and tile size.
-  void DrawMapGrid();
+  void DrawGrid();
+
+  //! Adds the units to the map.
+  void AddUnits();
 
   //! Updates the statistics view with the current state of all units.
   void UpdateStats();
