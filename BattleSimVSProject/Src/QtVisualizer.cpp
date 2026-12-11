@@ -6,6 +6,7 @@
 #include <QGraphicsView>
 #include <QGraphicsRectItem>
 #include <QGraphicsEllipseItem>
+#include <QGraphicsSimpleTextItem>
 #include <QTextEdit>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -123,6 +124,33 @@ void QtVisualizer::DrawMapGrid()
       );
     }
   }
+
+  // Draw coordinate labels above the columns and beside the rows.
+  constexpr qreal legendMargin = 25.0;
+  const QFont legendFont("Arial", 10);
+  for (int x = 0; x < width; ++x)
+  {
+    QGraphicsSimpleTextItem* label = _scene->addSimpleText(QString::number(x), legendFont);
+    label->setBrush(Qt::white);
+    label->setPos(
+      x * _tileSize + (_tileSize - label->boundingRect().width()) / 2.0,
+      -legendMargin + (legendMargin - label->boundingRect().height()) / 2.0);
+  }
+
+  for (int y = 0; y < height; ++y)
+  {
+    QGraphicsSimpleTextItem* label = _scene->addSimpleText(QString::number(y), legendFont);
+    label->setBrush(Qt::white);
+    label->setPos(
+      -legendMargin + (legendMargin - label->boundingRect().width()) / 2.0,
+      y * _tileSize + (_tileSize - label->boundingRect().height()) / 2.0);
+  }
+
+  _scene->setSceneRect(
+    -legendMargin,
+    -legendMargin,
+    width * _tileSize + legendMargin,
+    height * _tileSize + legendMargin);
 
   // Draw the units on the map. Each unit is represented as a colored circle (ellipse) based on its team.
   for (const auto& unit : _allUnits)
