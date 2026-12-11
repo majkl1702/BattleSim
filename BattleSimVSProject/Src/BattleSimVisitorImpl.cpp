@@ -177,10 +177,20 @@ void BattleSimVisitorImpl::AttackAroundUnit(std::shared_ptr<Unit> unit) const
     {-1, 1},  {0, 1},  {1, 1}
   };
 
+  std::vector<std::pair<int, int>> cells;
   for (const auto& [dx, dy] : directions)
   {
     int targetX = static_cast<int>(unitX) + dx;
     int targetY = static_cast<int>(unitY) + dy;
+    if (_map->IsWithinBounds(targetX, targetY))
+    {
+      cells.emplace_back(targetX, targetY);
+    }
+  }
+
+  _visualizer->DisplayAttack(*unit, cells, AttackVisualizationType::Around);
+  for (const auto& [targetX, targetY] : cells)
+  {
     AttackAt(targetX, targetY, attack);
   }
 }
@@ -203,8 +213,13 @@ void BattleSimVisitorImpl::AttackInFrontOfUnit(std::shared_ptr<Unit> unit) const
     default: break;
   }
 
-  int targetX = static_cast<int>(unitX) + dx;
-  int targetY = static_cast<int>(unitY) + dy;
+  const int targetX = static_cast<int>(unitX) + dx;
+  const int targetY = static_cast<int>(unitY) + dy;
+  const auto cells = _map->IsWithinBounds(targetX, targetY)
+    ? std::vector<std::pair<int, int>>{{targetX, targetY}}
+    : std::vector<std::pair<int, int>>{};
+
+  _visualizer->DisplayAttack(*unit, cells, AttackVisualizationType::InFront);
   AttackAt(targetX, targetY, attack);
 }
 
@@ -230,10 +245,11 @@ void BattleSimVisitorImpl::RangeAttackFromUnit(std::shared_ptr<Unit> unit, Battl
 
   int targetX = static_cast<int>(unitX) + dx;
   int targetY = static_cast<int>(unitY) + dy;
+  std::vector<std::pair<int, int>> cells;
   while (_map->IsWithinBounds(targetX, targetY) && range > 0)
   {
     const auto& mapPoint = _map->GetMapPoint(targetX, targetY);
-    AttackAt(targetX, targetY, attack);
+    cells.emplace_back(targetX, targetY);
     targetX += dx;
     targetY += dy;
     range--; // Decrease remaining range.
@@ -243,6 +259,12 @@ void BattleSimVisitorImpl::RangeAttackFromUnit(std::shared_ptr<Unit> unit, Battl
       // There was a unit at this position, stop the ranged attack.
       break;
     }
+  }
+
+  _visualizer->DisplayAttack(*unit, cells, AttackVisualizationType::Ranged);
+  for (const auto& [cellX, cellY] : cells)
+  {
+    AttackAt(cellX, cellY, attack);
   }
 }
 

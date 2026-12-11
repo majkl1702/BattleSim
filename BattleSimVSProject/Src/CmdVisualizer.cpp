@@ -17,6 +17,13 @@ void CmdVisualizer::DisplayLoop()
   std::this_thread::sleep_for(timespan);
 }
 
+void CmdVisualizer::DisplayAttack(
+  const Unit& /*attacker*/,
+  const std::vector<std::pair<int, int>>& /*cells*/,
+  AttackVisualizationType /*type*/)
+{
+}
+
 void CmdVisualizer::ParseEvent(const std::string& event) 
 {
   _events += event + '\n';

@@ -18,6 +18,7 @@
 #include <QString>
 #include <algorithm>
 #include <functional>
+#include <vector>
 
 #define DELAY_MS 500
 
@@ -251,6 +252,49 @@ void QtVisualizer::DisplayLoop()
 
   // 3. Introduce a delay to allow the user to see the changes before the next turn.
   DelaySimulation(DELAY_MS);
+}
+
+void QtVisualizer::DisplayAttack(
+  const Unit& /*attacker*/,
+  const std::vector<std::pair<int, int>>& cells,
+  AttackVisualizationType type)
+{
+  QColor color;
+  switch (type)
+  {
+  case AttackVisualizationType::Ranged:
+    color = QColor(255, 220, 0, 170);
+    break;
+  case AttackVisualizationType::InFront:
+    color = QColor(255, 110, 0, 190);
+    break;
+  case AttackVisualizationType::Around:
+    color = QColor(220, 0, 220, 150);
+    break;
+  }
+
+  std::vector<QGraphicsRectItem*> highlights;
+  highlights.reserve(cells.size());
+  for (const auto& [x, y] : cells)
+  {
+    QGraphicsRectItem* highlight = _scene->addRect(
+      x * _tileSize,
+      y * _tileSize,
+      _tileSize,
+      _tileSize,
+      QPen(color, 2),
+      QBrush(color));
+    highlight->setZValue(1);
+    highlights.push_back(highlight);
+  }
+
+  DelaySimulation(250);
+
+  for (QGraphicsRectItem* highlight : highlights)
+  {
+    _scene->removeItem(highlight);
+    delete highlight;
+  }
 }
 
 void QtVisualizer::ParseEvent(const std::string& event)

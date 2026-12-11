@@ -17,6 +17,10 @@ public:
   virtual ~QtVisualizer() override;
 
   virtual void DisplayLoop() override;
+  virtual void DisplayAttack(
+    const Unit& attacker,
+    const std::vector<std::pair<int, int>>& cells,
+    AttackVisualizationType type) override;
   virtual void ParseEvent(const std::string& event) override;
   virtual void EndGame(Team team) override;
 
